@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Caesar Cipher — Encrypt & Decrypt</title>
+  <style>
+    :root{
+      --bg:#0f1724; --card:#0b1220; --accent:#7c3aed; --muted:#94a3b8; --glass: rgba(255,255,255,0.04);
+    }
+    html,body{height:100%;}
+    body{
+      margin:0; font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: radial-gradient(1000px 600px at 10% 10%, rgba(124,58,237,0.12), transparent),
+                  linear-gradient(180deg,#071022 0%, #071627 60%);
+      color:#e6eef8; display:flex; align-items:center; justify-content:center; padding:24px; box-sizing:border-box;
+    }
+    .container{width:100%; max-width:980px;}
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:16px; padding:25px; 
+      box-shadow: 0 6px 24px rgba(2,6,23,0.6); border:1px solid rgba(255,255,255,0.04);
+      display:grid; grid-template-columns: 1fr 360px; gap:18px; align-items:start;
+    }
+    h1{margin:0 0 6px 0; font-size:20px;}
+    p.lead{margin:0 0 14px 0; color:var(--muted); font-size:13px}
+
+    label{display:block; font-size:13px; color:var(--muted); margin-bottom:6px}
+    textarea{width:100%; min-height:160px; resize:vertical; background:var(--glass); border:1px solid rgba(255,255,255,0.03); color:inherit; padding:12px; border-radius:8px; font-size:14px}
+    input[type=number]{width:80px;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);background:var(--glass); color:inherit}
+
+    .controls{display:flex; gap:8px; align-items:center; margin-top:8px}
+    button{background:linear-gradient(180deg,var(--accent), #5b21b6); border:none; color:white;padding:10px 12px;border-radius:10px;cursor:pointer;font-weight:600}
+    button.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06); color:var(--muted); font-weight:600}
+    button.small{padding:8px 10px;font-size:13px}
+
+    .side{
+      background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.02)); padding:36px; border-radius:12px; border:1px solid rgba(255,255,255,0.03);
+      height:80%; display:flex; flex-direction:column; gap:12px;
+      margin-left: 10%;
+    }
+    .panel{background:transparent; padding:8px; border-radius:8px}
+    .preview{white-space:pre-wrap; word-break:break-word; padding:10px; min-height:120px; border-radius:8px; background:rgba(255,255,255,0.02); border:1px dashed rgba(255,255,255,0.02);}
+
+    .footer{margin-top:12px; font-size:13px; color:var(--muted)}
+    .meta{display:flex; gap:8px; align-items:center; justify-content:space-between}
+
+    .row{display:flex; gap:10px; align-items:center}
+
+    @media (max-width:900px){
+      .card{grid-template-columns:1fr;}
+      .side{order:2}
+    }
+  </style>
+</head>
+<body>
+  
+  <div class="container">
+              <span style="color:rgb(28, 230, 230)">
+        <marquee>Maker: Malik Adil Ferooz 
+</marquee>
+              </span>
+    <div class="card">
+
+      <div>
+    
+        <h1>Caesar Cipher — Encrypt & Decrypt</h1>
+        <p class="lead">Type text, choose a shift (0–25), then Encrypt or Decrypt.</p>
+
+        <label for="inputText">Input text</label>
+        <textarea id="inputText" placeholder="Type or paste text here...">Hello, World! This is Caesar Cipher.</textarea>
+
+        <div style="display:flex; gap:12px; align-items:center; margin-top:12px; flex-wrap:wrap">
+          <div>
+            <label for="shift">Shift</label>
+            <input id="shift" type="number" min="0" max="25" value="3"  disabled/>
+          </div>
+
+          <div class="controls" style="margin-left:auto">
+            <button id="encryptBtn">Encrypt</button>
+            <button id="decryptBtn" class="ghost">Decrypt</button>
+            <button id="autoBtn" class="small ghost">Auto-decrypt</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="side">
+        <div class="panel">
+          <label>Output / Preview</label>
+          <div id="output" class="preview">Khoor, Zruog! Wklv lv Fdhvhu Flskhu.</div>
+        </div>
+
+        <div style="display:flex; gap:8px;">
+          <button id="copyBtn" class="small">Copy</button>
+          <button id="clearBtn" class="small ghost">Clear</button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    function caesarShift(text, shift) {
+      shift = ((shift % 26) + 26) % 26;
+      let out = '';
+      for (let ch of text) {
+        const code = ch.charCodeAt(0);
+        if (code >= 65 && code <= 90) {
+          out += String.fromCharCode(((code - 65 + shift) % 26) + 65);
+        } else if (code >= 97 && code <= 122) {
+          out += String.fromCharCode(((code - 97 + shift) % 26) + 97);
+        } else {
+          out += ch;
+        }
+      }
+      return out;
+    }
+
+    const input = document.getElementById('inputText');
+    const shiftInput = document.getElementById('shift');
+    const output = document.getElementById('output');
+
+    document.getElementById('encryptBtn').addEventListener('click', () => {
+      output.textContent = caesarShift(input.value, parseInt(shiftInput.value) || 0);
+    });
+
+    document.getElementById('decryptBtn').addEventListener('click', () => {
+      output.textContent = caesarShift(input.value, -(parseInt(shiftInput.value) || 0));
+    });
+
+    document.getElementById('autoBtn').addEventListener('click', () => {
+      let best = '', bestShift = 0, bestScore = -Infinity;
+      for (let s = 0; s < 26; s++) {
+        let cand = caesarShift(input.value, -s);
+        let score = (cand.match(/[etaoinshrdlu]/gi) || []).length;
+        if (score > bestScore) {
+          bestScore = score;
+          best = cand;
+          bestShift = s;
+        }
+      }
+      output.textContent = best + `\n\n(Detected shift: ${bestShift})`;
+    });
+
+    document.getElementById('copyBtn').addEventListener('click', async () => {
+      await navigator.clipboard.writeText(output.textContent);
+    });
+
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      input.value = '';
+      output.textContent = '';
+    });
+  </script>
+</body>
+</html>

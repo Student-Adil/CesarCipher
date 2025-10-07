@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hill Cipher - Encrypt & Decrypt</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #324b72;
+    color: #e6eef8;
+    display: flex;
+    justify-content: center;
+    padding: 20px;
+  }
+  .container {
+    max-width: 700px;
+    width: 100%;
+    background: rgba(0, 0, 0, 0.783);
+    padding: 20px;
+    border-radius: 10px;
+  }
+  h1 { text-align: center; }
+  label { display: block; margin-top: 10px; }
+  textarea, input {
+    width: 100%;
+    padding: 8px;
+    border-radius: 6px;
+    border: none;
+    margin-top: 5px;
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+  }
+  button {
+    margin-top: 10px;
+    padding: 10px 14px;
+    border: none;
+    background: #7c3aed;
+    color: white;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+  }
+  button:hover { background: #5b21b6; }
+  .output {
+    background: rgba(72, 67, 67, 0.1);
+    padding: 10px;
+    border-radius: 6px;
+    margin-top: 10px;
+    white-space: pre-wrap;
+  }
+  .matrix-inputs {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 25px;
+    margin-top: 15px;
+
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Hill Cipher Encryption and Decryption Techiniques
+     <marquee><p style="Color:red",font-family:9px> Make By: Malik Adil Ferooz</p></marquee>
+  </h1>
+  <label>Plaintext (A-Z only)</label>
+  <textarea id="plaintext" placeholder=" e.g  Malik Adil Ferooz"></textarea>
+ 
+  <label>Ciphertext (A-Z only)</label>
+  <textarea id="ciphertext" placeholder=""></textarea>
+
+  <label>Key Matrix (2×2, numbers mod 26)</label>
+  <div class="matrix-inputs">
+    <input type="number" id="m00" value="4">
+    <input type="number" id="m01" value="9">
+    <input type="number" id="m10" value="1">
+    <input type="number" id="m11" value="2">
+  </div>
+
+  <button onclick="encrypt()">Encrypt</button>
+  <button onclick="decrypt()">Decrypt</button>
+
+  <div class="output" id="output">Result will appear here...    Malik Adil Ferooz</div>
+  <p>
+Hey!Everyone 
+
+</p>
+</div>
+
+
+<script>
+function modInverse(a, m) {
+  a = ((a % m) + m) % m;
+  for (let x = 1; x < m; x++) {
+    if ((a * x) % m === 1) return x;
+  }
+  throw new Error("No modular inverse exists.");
+}
+
+function getMatrix() {
+  return [
+    [parseInt(document.getElementById('m00').value), parseInt(document.getElementById('m01').value)],
+    [parseInt(document.getElementById('m10').value), parseInt(document.getElementById('m11').value)]
+  ];
+}
+
+function textToNumbers(text) {
+  return text.toUpperCase().replace(/[^A-Z]/g, '').split('').map(ch => ch.charCodeAt(0) - 65);
+}
+
+function numbersToText(nums) {
+  return nums.map(n => String.fromCharCode((n % 26 + 26) % 26 + 65)).join('');
+}
+
+function encrypt() {
+  let matrix = getMatrix();
+  let textNums = textToNumbers(document.getElementById('plaintext').value);
+  if (textNums.length % 2 !== 0) textNums.push(23); // pad with X
+
+  let result = [];
+  for (let i = 0; i < textNums.length; i += 2) {
+    let a = (matrix[0][0] * textNums[i] + matrix[0][1] * textNums[i+1]) % 26;
+    let b = (matrix[1][0] * textNums[i] + matrix[1][1] * textNums[i+1]) % 26;
+    result.push(a, b);
+  }
+  document.getElementById('output').textContent = "Ciphertext: " + numbersToText(result);
+}
+
+function decrypt() {
+  let matrix = getMatrix();
+  let det = matrix[0][0]*matrix[1][1] - matrix[0][1]*matrix[1][0];
+  det = ((det % 26) + 26) % 26;
+  let detInv = modInverse(det, 26);
+
+  let invMatrix = [
+    [(matrix[1][1] * detInv) % 26, ((-matrix[0][1]) * detInv) % 26],
+    [((-matrix[1][0]) * detInv) % 26, (matrix[0][0] * detInv) % 26]
+  ];
+
+  invMatrix = invMatrix.map(row => row.map(x => ((x % 26) + 26) % 26));
+
+  let textNums = textToNumbers(document.getElementById('ciphertext').value);
+  if (textNums.length % 2 !== 0) textNums.push(23); // pad with X
+
+  let result = [];
+  for (let i = 0; i < textNums.length; i += 2) {
+    let a = (invMatrix[0][0] * textNums[i] + invMatrix[0][1] * textNums[i+1]) % 26;
+    let b = (invMatrix[1][0] * textNums[i] + invMatrix[1][1] * textNums[i+1]) % 26;
+    result.push(a, b);
+  }
+  document.getElementById('output').textContent = "Plaintext: " + numbersToText(result);
+}
+</script>
+</body>
+</html>
